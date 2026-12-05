@@ -244,3 +244,11 @@ qcom.fmradio
 ###################################################
 # IFAA Manager used for Alipay and/or WeChat payment
 org\.ifaa\.android\.manager.*
+
+# LibreMobileOS adds
+com\.libremobileos
+com\.libremobileos\..*
+
+# OmniROM adds
+org\.omnirom
+org\.omnirom\..*
