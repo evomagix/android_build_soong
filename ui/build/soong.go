@@ -216,10 +216,10 @@ func (pb PrimaryBuilderFactory) primaryBuilderInvocation(config Config) bootstra
 	commonArgs = append(commonArgs, "-l", filepath.Join(pb.config.FileListDir(), "Android.bp.list"))
 	invocationEnv := make(map[string]string)
 	// The Go runtime reads GOMEMLIMIT/GOGC at startup, before soong_build parses --available_env.
-	if limit := config.Environment().GetWithDefault("GOMEMLIMIT", ""); limit != "" {
+	if limit, ok := config.Environment().Get("GOMEMLIMIT"); ok && limit != "" {
 		invocationEnv["GOMEMLIMIT"] = limit
 	}
-	if gogc := config.Environment().GetWithDefault("GOGC", ""); gogc != "" {
+	if gogc, ok := config.Environment().Get("GOGC"); ok && gogc != "" {
 		invocationEnv["GOGC"] = gogc
 	}
 	if pb.debugPort != "" {
