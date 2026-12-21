@@ -23,6 +23,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"strconv"
 	"strings"
 	"time"
 
@@ -314,9 +315,45 @@ func parseAvailableEnv() map[string]string {
 	return result
 }
 
+func detectSoongMemoryLimit() int64 {
+	const (
+		giB      int64 = 1024 * 1024 * 1024
+		minLimit int64 = 6 * giB
+		maxLimit int64 = 40 * giB
+		defLimit int64 = 12 * giB
+	)
+	data, err := os.ReadFile("/proc/meminfo")
+	if err != nil {
+		return defLimit
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "MemTotal:") {
+			fields := strings.Fields(line)
+			if len(fields) >= 2 {
+				if kb, err := strconv.ParseInt(fields[1], 10, 64); err == nil && kb > 0 {
+					limit := (kb * 1024 * 3) / 4
+					if limit < minLimit {
+						return minLimit
+					}
+					if limit > maxLimit {
+						return maxLimit
+					}
+					return limit
+				}
+			}
+			break
+		}
+	}
+	return defLimit
+}
+
 func main() {
-	debug.SetMemoryLimit(40 * 1024 * 1024 * 1024)
-	debug.SetGCPercent(25)
+	if os.Getenv("GOMEMLIMIT") == "" {
+		debug.SetMemoryLimit(detectSoongMemoryLimit())
+	}
+	if os.Getenv("GOGC") == "" {
+		debug.SetGCPercent(100)
+	}
 
 	flag.Parse()
 

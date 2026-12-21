@@ -554,7 +554,7 @@ type jsonConfigurable interface {
 // `partialCompileFlags` above, and then add the name of the field in the
 // switch statement below.
 func (c *config) parsePartialCompileFlags(isEngBuild bool) (partialCompileFlags, error) {
-	if !isEngBuild {
+	if !isEngBuild && c.Getenv("SOONG_ALLOW_NON_ENG_PARTIAL_COMPILE") != "true" {
 		return partialCompileFlags{}, nil
 	}
 	value := c.Getenv("SOONG_PARTIAL_COMPILE")
